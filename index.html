@@ -980,6 +980,33 @@ body.pc-mode.theme-dark .badge.bw{background:var(--pc-sunken);color:var(--pc-mut
     <div class="modal-body" id="foelg-body"></div>
   </div>
 </div>
+<!-- v0.878: inngangs-gaffelen i PC-drakt — PC-en dumpet deg rett i en generert
+     oppskrift, mens mobilen spør hvordan du vil starte. Samme to dører. -->
+<div id="pc-gaffel-modal" class="modal-overlay" onclick="if(event.target===this)pcGaffelVelg(false)">
+  <div class="modal-box" style="max-width:430px">
+    <div class="modal-body" style="padding:1.6rem 1.2rem 1.2rem">
+      <div style="text-align:center;margin-bottom:1.4rem">
+        <div style="font-size:34px;line-height:1">🍕</div>
+        <div id="pc-gaffel-h" style="font-size:19px;font-weight:700;margin-top:6px;font-family:var(--forno-font-display,inherit);color:var(--forno-text)">La oss starte!</div>
+        <div id="pc-gaffel-sub" style="font-size:12px;color:var(--forno-text-faint);margin-top:3px">Velg hvordan du vil starte</div>
+      </div>
+      <button onclick="pcGaffelVelg(true)" style="display:block;width:100%;text-align:left;padding:16px 16px;margin-bottom:12px;border:1px solid var(--forno-border);border-radius:14px;background:var(--forno-bg-raised);cursor:pointer;font-family:inherit">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:24px">🧭</span>
+          <span id="pc-gaffel-a-h" style="font-size:15.5px;font-weight:700;color:var(--forno-text)">Smart-plan</span>
+        </div>
+        <div id="pc-gaffel-a-sub" style="font-size:12.5px;line-height:1.45;color:var(--forno-text-muted);margin-top:7px">Si når du vil spise — appen prøver alle metodene og finner den som passer best i din uke.</div>
+      </button>
+      <button onclick="pcGaffelVelg(false)" style="display:block;width:100%;text-align:left;padding:16px 16px;border:1px solid var(--forno-border);border-radius:14px;background:var(--forno-bg-raised);cursor:pointer;font-family:inherit">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:24px">🍕</span>
+          <span id="pc-gaffel-b-h" style="font-size:15.5px;font-weight:700;color:var(--forno-text)">Jeg vet hva jeg vil ha</span>
+        </div>
+        <div id="pc-gaffel-b-sub" style="font-size:12.5px;line-height:1.45;color:var(--forno-text-muted);margin-top:7px">Velg pizzatype og metode selv i panelet til venstre.</div>
+      </button>
+    </div>
+  </div>
+</div>
 <div id="feilsok-modal" class="modal-overlay" onclick="if(event.target===this)closeFeilsokModal()">
   <div class="modal-box">
     <div class="modal-head"><b id="feilsok-modal-tittel">🩺 Hvorfor gikk det feil?</b><button class="modal-x" onclick="closeFeilsokModal()" aria-label="Lukk">✕</button></div>
@@ -1567,6 +1594,12 @@ function syncStaticI18nUI(){
   st('wiz-entry-a-sub','Si når du vil spise — appen prøver alle metodene og finner den som passer best i din uke.','Say when you want to eat — the app tries every method and finds the one that fits your week best.');
   st('wiz-entry-b-h','Jeg vet hva jeg vil ha','I know what I want');
   st('wiz-entry-b-sub','Velg pizzatype og metode selv, steg for steg.','Pick pizza type and method yourself, step by step.');
+  st('pc-gaffel-h','La oss starte!','Let\'s start!');
+  st('pc-gaffel-sub','Velg hvordan du vil starte','Choose how you want to start');
+  st('pc-gaffel-a-h','Smart-plan','Smart plan');
+  st('pc-gaffel-a-sub','Si når du vil spise — appen prøver alle metodene og finner den som passer best i din uke.','Say when you want to eat — the app tries every method and finds the one that fits your week best.');
+  st('pc-gaffel-b-h','Jeg vet hva jeg vil ha','I know what I want');
+  st('pc-gaffel-b-sub','Velg pizzatype og metode selv i panelet til venstre.','Pick pizza type and method yourself in the panel on the left.');
   // Wizard header + step 1
   st('wiz-header-hint','Gå fritt frem og tilbake — Tidsplan-fanen viser alltid resultatet av gjeldende valg.','Move freely back and forth — the Schedule tab always shows the result of the current choices.');
   st('wiz-s1-h','Hvilken pizza?','Which pizza?');
@@ -6892,6 +6925,10 @@ async function loadConfigThenStart(){
     // så mobShowTab('settings') kalles aldri automatisk ved første sideinnlasting — uten dette
     // kallet her ville wizarden aldri vist seg før man bytter fane frem og tilbake manuelt.
     if(targetLayout==='mob') wizEnterSettingsTab();
+    // v0.878: PC fikk aldri spørsmålet mobilen stiller — den dumpet deg rett
+    // i en generert oppskrift. Samme vilkår som mobilgaffelen: hopp over når
+    // et påbegynt oppsett er gjenopprettet.
+    else if(!restored){ try{ visPcGaffel(); }catch(e){} }
     // v0.862: holder du på med en lagret deig, kommer den opp av seg selv —
     // helt til du sier Ferdig eller Lukk. Asynkron (henter fra serveren) og
     // ufarlig: feiler nettet, står appen som før og prøver ved neste åpning.
@@ -8248,6 +8285,19 @@ function goToEntryFork(){
   if(!document.body.classList.contains('mob-mode')){ try{ openManualModal(); }catch(e){} return; }
   mobShowTab('settings');
   showEntryFork();
+}
+// v0.878: PC-utgaven av gaffelen. Vises ved oppstart i PC-visning når intet
+// påbegynt oppsett er gjenopprettet — samme vilkår som mobilens gaffel.
+// Smart-plan-døra går samme vei som PC-ens Smart-plan-kort (v0.802): Smart-plan
+// bor i mobilvisningen. «Jeg vet hva jeg vil ha» lukker bare — panelet til
+// venstre ER selv-velgeren på PC.
+function visPcGaffel(){
+  if(document.body.classList.contains('mob-mode')) return;
+  const m=document.getElementById('pc-gaffel-modal'); if(m) m.style.display='flex';
+}
+function pcGaffelVelg(smart){
+  const m=document.getElementById('pc-gaffel-modal'); if(m) m.style.display='none';
+  if(smart){ setLayout('mob'); entryPickSmart(); }
 }
 function entryPickManual(){
   const el=document.getElementById('wiz-entry'); if(el) el.style.display='none';

@@ -3,6 +3,17 @@
 // FØR hovedscriptet i index.html, slik at CHANGELOG er tilgjengelig når resten kjører.
 const CHANGELOG = [
   {
+    "v": "0.878",
+    "d": "november 2026",
+    "d_en": "November 2026",
+    "changes": [
+      "PC-visningen spør nå det samme som mobilen ved oppstart: Smart-plan, eller «jeg vet hva jeg vil ha»? (Meldt inn: PC-en dumpet deg rett inn i en generert oppskrift.) Smart-plan-døra tar deg til Smart-plan; velger du selv, står panelet til venstre klart som før. Har du et påbegynt oppsett, hopper spørsmålet over — akkurat som på mobil."
+    ],
+    "changes_en": [
+      "The desktop view now asks the same question as mobile at startup: Smart plan, or \"I know what I want\"? (Reported: the desktop dumped you straight into a generated recipe.) The Smart plan door takes you to Smart plan; choose yourself and the left panel is ready as before. With a setup in progress the question is skipped — just like on mobile."
+    ]
+  },
+  {
     "v": "0.877",
     "d": "november 2026",
     "d_en": "November 2026",

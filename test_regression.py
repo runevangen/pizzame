@@ -9486,6 +9486,46 @@ const svSched=window._pizzatidSchedule;
     ok185 = all(r185.values())
     results.append(('coach_card_survives_startup_failures_and_follows_language_strip', ok185, r185))
 
+    # v0.878: PC-visningen får samme inngangs-gaffel som mobilen (meldt inn:
+    # «PC kommer rett inn i en oppskrift»). Vises ved PC-oppstart uten
+    # gjenopprettet oppsett; Smart-plan-døra går til Smart-plan (via mobil-
+    # visningen, som PC-ens Smart-plan-kort); «jeg vet hva jeg vil» lukker.
+    r186 = page.evaluate("""() => {
+      resetTestState();
+      const ut={};
+      const m=document.getElementById('pc-gaffel-modal');
+      try{
+        // I mobilvisning er visPcGaffel en no-op
+        setLayout('mob');
+        visPcGaffel();
+        ut.stilleIMob = m.style.display!=='flex';
+        // PC-visning: gaffelen vises, med begge dørene
+        setLayout('pc');
+        visPcGaffel();
+        ut.visesPaaPc = m.style.display==='flex';
+        ut.beggeDorer = m.innerHTML.includes('pcGaffelVelg(true)') && m.innerHTML.includes('pcGaffelVelg(false)');
+        // «Jeg vet hva jeg vil»: lukker, blir i PC-visning
+        pcGaffelVelg(false);
+        ut.manuellLukker = m.style.display==='none' && !document.body.classList.contains('mob-mode');
+        // Smart-plan-døra: lukker, bytter til mobilvisning og Smart-plan-fanen
+        visPcGaffel();
+        pcGaffelVelg(true);
+        const betaScr=document.getElementById('mob-beta');
+        ut.smartGaarTilSmartplan = m.style.display==='none'
+          && document.body.classList.contains('mob-mode')
+          && !!betaScr && betaScr.classList.contains('active');
+        // Koblet i oppstarten, bak !restored-vilkåret
+        const src=String(loadConfigThenStart);
+        ut.kobletIOppstart = src.includes('visPcGaffel') && src.includes("targetLayout==='mob'");
+        return ut;
+      } finally {
+        if(m) m.style.display='none';
+        try{ setLayout('mob'); mobShowTab('settings'); }catch(e){}
+      }
+    }""")
+    ok186 = all(r186.values())
+    results.append(('pc_startup_asks_smart_plan_or_choose_yourself_like_mobile', ok186, r186))
+
     # v0.817: gjærens tilstand — aapnet toerrgjær mister styrke, og mengden
     # ganges opp (1/styrke) saa virkningen blir som fersk og hevetidene staar.
     # Bakgrunn: bakst 16.08 laa 20-30 % bak modellen tross varmt kjoekken;
