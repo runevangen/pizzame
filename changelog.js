@@ -3,6 +3,19 @@
 // FØR hovedscriptet i index.html, slik at CHANGELOG er tilgjengelig når resten kjører.
 const CHANGELOG = [
   {
+    "v": "0.878",
+    "d": "desember 2026",
+    "d_en": "December 2026",
+    "changes": [
+      "Ny Om-side: hva UltimatePizza er og hvorfor den er noe annet enn en pizzakalkulator — planen bakover fra steketiden, melvokteren, døgnrytmen og pizzacoachen (MCP). Du finner den under Mer-fanen og i PC-menyen, med knapp rett til coach-oppsettet.",
+      "Delelenke: ultimatepizza.netlify.app/#om åpner Om-siden direkte — del den når noen spør hva appen gjør. Lukker du siden, ryddes lenken bort så den ikke åpner seg igjen ved neste innlasting."
+    ],
+    "changes_en": [
+      "New About page: what UltimatePizza is and why it is something other than a pizza calculator — the plan built backwards from your baking time, the flour guard, the day-rhythm planning and the pizza coach (MCP). Find it under the More tab and in the desktop menu, with a button straight to the coach setup.",
+      "Share link: ultimatepizza.netlify.app/#om opens the About page directly — share it when someone asks what the app does. Closing the page clears the link so it does not reopen on the next load."
+    ]
+  },
+  {
     "v": "0.877",
     "d": "november 2026",
     "d_en": "November 2026",

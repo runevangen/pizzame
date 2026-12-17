@@ -919,6 +919,12 @@ body.pc-mode.theme-dark .badge.bw{background:var(--pc-sunken);color:var(--pc-mut
 
   </div>
 </div>
+<div id="om-modal" class="modal-overlay" onclick="if(event.target===this)closeOmModal()">
+  <div class="modal-box">
+    <div class="modal-head"><b id="om-modal-tittel">ℹ️ Om UltimatePizza</b><button class="modal-x" onclick="closeOmModal()" aria-label="Lukk">✕</button></div>
+    <div class="modal-body" id="om-modal-body"></div>
+  </div>
+</div>
 <div id="deiger-modal" class="modal-overlay" onclick="if(event.target===this)closeDeigerModal()">
   <div class="modal-box">
     <div class="modal-head"><b>🍽️ Deiger</b><button class="modal-x" onclick="closeDeigerModal()" aria-label="Lukk">✕</button></div>
@@ -1088,6 +1094,7 @@ body.pc-mode.theme-dark .badge.bw{background:var(--pc-sunken);color:var(--pc-mut
     <div class="menu-row" id="pc-menu-smart" onclick="sidenavGo(()=>{ setLayout('mob'); mobShowTab('beta'); })">🧭 Smart-plan</div>
     <div class="menu-row" id="pc-menu-manual" onclick="sidenavGo(openManualModal)">📖 Bruksanvisning</div>
     <div class="menu-row" id="pc-menu-tips" onclick="sidenavGo(openTechModal)">💡 Tips</div>
+    <div class="menu-row" id="pc-menu-om" onclick="sidenavGo(openOmModal)">ℹ️ Om UltimatePizza</div>
     <div class="menu-row" onclick="sidenavGo(openDeigerModal)">
       <span id="pc-menu-deiger">🍽️ Deiger</span>
       <span id="active-deiger-count" class="cnt" style="display:none">0</span>
@@ -1546,7 +1553,7 @@ function syncStaticI18nUI(){
   st('pc-bs-lbl','Når begynner du?','When do you start?'); st('pc-bs-hint','Appen regner fremover og viser når hvert steg skjer.','The app calculates forward and shows when each step happens.');
   st('pc-be-lbl','Når vil du ha pizzaen ferdig?','When do you want the pizza ready?'); st('pc-be-hint','Appen regner bakover og viser når du må starte.','The app calculates backward and shows when you need to start.');
   st('pc-menu-trigger-lbl','☰ Meny','☰ Menu');
-  st('pc-menu-manual','📖 Bruksanvisning','📖 User guide'); st('pc-menu-tips','💡 Tips','💡 Tips'); st('pc-menu-deiger','🍽️ Deiger','🍽️ Doughs');
+  st('pc-menu-manual','📖 Bruksanvisning','📖 User guide'); st('pc-menu-om','ℹ️ Om UltimatePizza','ℹ️ About UltimatePizza'); st('pc-menu-tips','💡 Tips','💡 Tips'); st('pc-menu-deiger','🍽️ Deiger','🍽️ Doughs');
   st('pc-menu-fav','★ Min favoritt','★ My favorite'); st('pc-menu-feedback','💬 Feedback','💬 Feedback'); st('pc-menu-share','📤 Del appen','📤 Share app');
   st('pc-menu-tomob','📱 Bytt til mobilvisning','📱 Switch to mobile view'); st('pc-menu-formler','📊 Formler','📊 Formulas'); st('pc-menu-admin','🔒 Admin','🔒 Admin');
   st('pc-menu-smart','🧭 Smart-plan','🧭 Smart plan'); st('pc-menu-logout','Logg ut','Log out');
@@ -1670,6 +1677,7 @@ function syncStaticI18nUI(){
   st('mer-tilbud-pizzatid','🗓️ Når er du ledig?','🗓️ When are you free?');
   st('mer-feilsok','🩺 Hvorfor gikk det feil?','🩺 Why did it go wrong?');
   st('mer-coach','🤖 Pizzacoach i Claude/ChatGPT','🤖 Pizza coach in Claude/ChatGPT');
+  st('mer-om','ℹ️ Om UltimatePizza','ℹ️ About UltimatePizza');
   st('pc-menu-coach','🤖 Pizzacoach i Claude/ChatGPT','🤖 Pizza coach in Claude/ChatGPT');
   st('coach-modal-tittel','🤖 Pizzacoach i Claude/ChatGPT','🤖 Pizza coach in Claude/ChatGPT');
   st('mer-startny','🆕 Start ny deig','🆕 Start a new dough');
@@ -5714,6 +5722,41 @@ function openTechModal(){
 }
 function closeTechModal(){
   document.getElementById('tech-modal').style.display = 'none';
+}
+// v0.878: Om-siden — salgsteksten som forklarer hva appen er, mot kalkulator-
+// appene. Nås fra Mer-fanen, PC-menyen og direktelenken #om (deles i salgs-
+// sammenheng: ultimatepizza.netlify.app/#om åpner den rett i modalen).
+function buildOmHTML(){
+  const p=(no,en)=>`<p style="margin:.6rem 0;font-size:13.5px;line-height:1.55;color:var(--forno-text)">${L(no,en)}</p>`;
+  return `
+    <div style="font-size:15px;font-weight:700;margin:.2rem 0 .4rem">${L('Planen, ikke bare tallene','The plan, not just the numbers')}</div>
+    ${p('Pizzakalkulatorer gir deg gram og en gjærmengde — og så er du alene. Når skal deigen i kjøleskapet? Når former du emner? Når setter du på ovnen? Det må du fortsatt kunne selv.',
+        'Pizza calculators give you grams and a yeast amount — and then you are on your own. When does the dough go into the fridge? When do you shape balls? When do you turn on the oven? You still have to know that yourself.')}
+    ${p('UltimatePizza begynner i den andre enden: <b>Når vil du spise pizza?</b>',
+        'UltimatePizza starts from the other end: <b>When do you want to eat pizza?</b>')}
+    ${p('Si lørdag klokka 18, og appen bygger hele planen bakover — hvert steg med klokkeslett og en forklaring på hvorfor det gjør deigen bedre. Den regner med kjøleskapet ditt, treffer riktig deigtemperatur med vannet, og sjekker at gjæren lever før melet er brukt.',
+        'Say Saturday at 6 pm, and the app builds the whole plan backwards — every step with a clock time and an explanation of why it makes the dough better. It accounts for your fridge, hits the right dough temperature with the water, and checks that the yeast is alive before the flour is used.')}
+    ${p('Den passer på melet ditt også: sterkt mel tåler tre døgn kaldt, vanlig hvetemel kollapser lenge før. Appen sier fra når hevetiden er mer enn melet tåler — og foreslår et som passer.',
+        'It watches your flour too: strong flour handles three days in the cold, plain flour collapses long before. The app tells you when the rise is more than your flour can take — and suggests one that fits.')}
+    ${p('Og den planlegger rundt livet ditt: fortell når du er ledig, og Smart-planen velger metoden der de aktive stegene lander i våken tid. Deigen jobber om natta — du sover. Rekker ikke metoden du valgte, bytter appen til en som rekker. Seks metoder, fra 2-timers hurtigdeig til 72 timers kaldheving.',
+        'And it plans around your life: tell it when you are free, and the Smart plan picks the method whose active steps land in waking hours. The dough works through the night — you sleep. If the method you chose cannot make it, the app switches to one that can. Six methods, from a 2-hour quick dough to 72 hours of cold fermentation.')}
+    ${p('Ingen app-butikk, ingen e-post og passord — bare et navn og en PIN om du vil lagre deigene dine.',
+        'No app store, no email and password — just a name and a PIN if you want to save your doughs.')}
+    ${p('<b>Og som eneste pizzaplanlegger har UltimatePizza en egen MCP-server.</b> Koble den til Claude eller en annen KI-assistent, og assistenten blir pizzacoachen din: «jeg vil ha pizza lørdag» gir deg hele planen i samtalen, med samme motor bak tallene som i appen. Spør hvilke metoder som rekker, hvilket mel som passer, juster planen underveis — og få hele tidsplanen rett inn i kalenderen med ett trykk.',
+        '<b>And as the only pizza planner, UltimatePizza has its own MCP server.</b> Connect it to Claude or another AI assistant, and the assistant becomes your pizza coach: “I want pizza on Saturday” gives you the whole plan in the conversation, with the same engine behind the numbers as in the app. Ask which methods make it in time, which flour fits, adjust the plan along the way — and get the whole schedule into your calendar with one tap.')}
+    <button onclick="closeOmModal();openCoachModal()" style="margin:.2rem 0 .6rem;padding:8px 14px;border:none;border-radius:9px;background:var(--forno-accent);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer">${L('🤖 Sett opp pizzacoachen','🤖 Set up the pizza coach')}</button>
+    <div style="font-size:14px;font-weight:700;margin:.2rem 0 .4rem">${L('Nybegynner eller nerd — pizzaen blir like god.','Beginner or nerd — the pizza turns out just as good.')}</div>`;
+}
+function openOmModal(){
+  document.getElementById('om-modal-body').innerHTML = buildOmHTML();
+  const t=document.getElementById('om-modal-tittel'); if(t) t.textContent=L('ℹ️ Om UltimatePizza','ℹ️ About UltimatePizza');
+  document.getElementById('om-modal').style.display = 'flex';
+}
+function closeOmModal(){
+  document.getElementById('om-modal').style.display = 'none';
+  // Kom brukeren via delelenken #om, ryddes ankeret bort ved lukking — ellers
+  // ville en reload åpnet modalen igjen.
+  if(location.hash==='#om'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 }
 function openDeigerModal(){
   document.getElementById('deiger-modal').style.display = 'flex';
@@ -10449,6 +10492,9 @@ document.addEventListener('DOMContentLoaded',function(){
   loadPizzatidSchedule().then(()=>{ try{ mobGen(); }catch(e){} });
   try{ wizAttachSwipe(); }catch(e){}
   try{ renderSpraakHilsen(); }catch(e){}
+  // v0.878: delelenken ultimatepizza.netlify.app/#om åpner Om-siden direkte.
+  try{ if(location.hash==='#om') openOmModal(); }catch(e){}
+  window.addEventListener('hashchange',function(){ try{ if(location.hash==='#om') openOmModal(); }catch(e){} });
 });
 if(document.readyState==='complete'||document.readyState==='interactive'){
   initLayout();
@@ -10846,6 +10892,10 @@ document.addEventListener('change', firstInteractionCheck, true);
     </div>
     <div class="mob-setting-row" style="cursor:pointer" onclick="openCoachModal()">
       <span id="mer-coach" style="font-size:13px;color:var(--dyn-text);font-weight:500">🤖 Pizzacoach i Claude/ChatGPT</span>
+      <span style="color:var(--forno-text-faint,#c4c1ba);font-size:14px">›</span>
+    </div>
+    <div class="mob-setting-row" style="cursor:pointer" onclick="openOmModal()">
+      <span id="mer-om" style="font-size:13px;color:var(--dyn-text);font-weight:500">ℹ️ Om UltimatePizza</span>
       <span style="color:var(--forno-text-faint,#c4c1ba);font-size:14px">›</span>
     </div>
     <div class="mob-setting-row" style="cursor:pointer" onclick="startNyDeigForespoersel()">

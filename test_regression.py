@@ -10736,6 +10736,51 @@ const svSched=window._pizzatidSchedule;
     ok196 = all(r196.values())
     results.append(('kickstart_text_matches_its_chain_and_honey_is_in_the_copy', ok196, r196))
 
+    # ------- r197 (v0.878): Om-siden — innhold, språk og delelenken #om -------
+    # Salgsteksten bor i buildOmHTML og nås fra Mer-fanen, PC-menyen og
+    # direktelenken ultimatepizza.netlify.app/#om (hashchange-lytter + boot-
+    # sjekk; boot-veien deler kode med lytteren, så testen dekker lytteren).
+    # Lukking fra delelenken rydder ankeret — ellers åpner en reload modalen igjen.
+    page.evaluate("resetTestState()")
+    r197a = page.evaluate("""(() => {
+      const foer = { lang: localStorage.getItem('pizzaLang'), uiLang: window._lang };
+      try {
+        window._lang='no';
+        openOmModal();
+        const aapnerMedTekst = document.getElementById('om-modal').style.display==='flex'
+          && document.getElementById('om-modal-body').innerHTML.includes('Når vil du spise pizza')
+          && document.getElementById('om-modal-body').innerHTML.includes('MCP-server');
+        location.hash='#om';
+        closeOmModal();
+        const lukkerOgRydderAnker = document.getElementById('om-modal').style.display==='none'
+          && location.hash==='';
+        window._lang='en';
+        openOmModal();
+        const engelskVariant = document.getElementById('om-modal-body').innerHTML.includes('When do you want to eat pizza')
+          && document.getElementById('om-modal-tittel').textContent.includes('About');
+        closeOmModal();
+        const menyRader = !!document.getElementById('mer-om') && !!document.getElementById('pc-menu-om');
+        return { aapnerMedTekst, lukkerOgRydderAnker, engelskVariant, menyRader };
+      } finally {
+        if (foer.lang===null) localStorage.removeItem('pizzaLang');
+        else localStorage.setItem('pizzaLang', foer.lang);
+        window._lang = foer.uiLang;
+        try { syncI18nUI(); } catch(e) {}
+      }
+    })()""")
+    # Delelenken: å SETTE hash skal åpne modalen via hashchange-lytteren.
+    page.evaluate("location.hash='#om'")
+    page.wait_for_timeout(150)
+    r197b = page.evaluate("""(() => {
+      const aapnetAvLenke = document.getElementById('om-modal').style.display==='flex';
+      closeOmModal();
+      resetTestState();
+      return { aapnetAvLenke };
+    })()""")
+    r197 = {**r197a, **r197b}
+    ok197 = all(r197.values())
+    results.append(('about_page_opens_translates_and_answers_the_share_link', ok197, r197))
+
 
 # v0.837: gruppene er nå LISTER av segmenter. Grupperingen utad er uendret
 # (--gruppe 6 kjører hele gamle gruppe 6, i samme rekkefølge) — segmentene
